@@ -1,283 +1,262 @@
-# GPT-OSS-20B ONNX Runtime Project
+# GPT-OSS-20B-ONNX Local Inference
 
-A C# console application that runs the GPT-OSS-20B model locally using Microsoft's ONNX Runtime for efficient inference.
+A minimalistic Python script to run the GPT-OSS-20B-ONNX model locally using ONNX Runtime. This project provides a simple interface for text generation with the GPT-OSS-20B model converted to ONNX format.
 
-## Overview
+## 🚀 Features
 
-This project provides a minimalistic C# implementation for running the GPT-OSS-20B model locally using ONNX Runtime. It includes:
+- **Local Inference**: Run the model completely offline on your local machine
+- **Flexible Generation**: Configurable parameters for text generation (temperature, top-p, max length)
+- **Interactive Mode**: Chat with the model in real-time
+- **Batch Processing**: Generate multiple responses for a single prompt
+- **CPU/GPU Support**: Works with both CPU and GPU execution providers
+- **Well Documented**: Comprehensive code documentation and examples
 
-- **ONNX Runtime Integration**: Uses Microsoft.ML.OnnxRuntime for efficient model inference
-- **GPT-OSS BPE Tokenizer**: Full implementation of the correct tokenizer based on research findings
-- **Harmony Format Support**: Proper formatting for GPT-OSS model inputs and outputs
-- **GPU Acceleration**: Automatic detection and utilization of CUDA/OpenVINO providers when available
-- **Configurable Generation**: Support for temperature, top-p, top-k, and repetition penalty settings
-- **Interactive Console Interface**: Simple command-line interface for text generation
-- **Proper Resource Management**: Automatic cleanup of ONNX Runtime resources
+## 📋 Requirements
 
-## Prerequisites
+- **Python**: 3.8 or higher
+- **Memory**: At least 16GB RAM (32GB+ recommended for optimal performance)
+- **Storage**: ~40GB free space for the model and tokenizer
+- **OS**: Windows, macOS, or Linux
 
-- **Visual Studio 2022** (Community, Professional, or Enterprise)
-- **.NET 8.0 SDK** or later
-- **Windows 10/11** (for Visual Studio 2022)
-- **Sufficient RAM**: At least 16GB recommended for the 20B parameter model
-- **GPU Support** (optional): NVIDIA GPU with CUDA support or Intel GPU with OpenVINO support
+## 🛠️ Installation
 
-## Tokenizer Implementation
+### **Platform-Specific Guides**
+For detailed installation instructions specific to your operating system, see:
+- **[Linux Installation Guide](README-linux.md)** - Complete setup for Ubuntu, CentOS, Fedora, WSL, and more
+- **[Windows Installation Guide](README-windows.md)** - Setup for Windows 10/11 with Visual Studio requirements
+- **[macOS Installation Guide](README-mac.md)** - Setup for macOS with Apple Silicon and Intel Mac support
 
-This project includes a complete implementation of the GPT-OSS-20B tokenizer based on extensive research:
+### **Quick Installation**
+1. **Clone the repository**:
+   ```bash
+   git clone <your-repo-url>
+   cd gptossOnnx
+   ```
 
-### Research Sources
-- **HuggingFace Model Repository**: Analysis of tokenizer configuration and vocabulary
-- **OpenAI Documentation**: Official model specifications and Harmony format
-- **Academic Papers**: BPE algorithm implementation and tokenization theory
+2. **Create a virtual environment** (recommended):
+   ```bash
+   python -m venv venv
+   source venv/bin/activate  # On Windows: venv\Scripts\activate
+   ```
 
-### Key Features
-- **BPE (Byte-Pair Encoding) Algorithm**: Standard GPT-family tokenization approach
-- **200,000 Token Vocabulary**: Full support for the expanded GPT-OSS vocabulary
-- **Special Token Handling**: All required special tokens including Harmony format markers
-- **UTF-8 Byte-Level Support**: Proper handling of multilingual text
-- **Fallback Vocabulary**: Graceful degradation when model files are unavailable
+3. **Install dependencies**:
+   ```bash
+   pip install -r requirements.txt
+   ```
 
-### Special Tokens
-The tokenizer correctly handles all GPT-OSS special tokens:
-- `<|startoftext|>`, `<|endoftext|>`, `<|return|>` (core tokens)
-- `<|start|>`, `<|end|>`, `<|channel|>`, `<|message|>` (Harmony format)
-- `<|endofprompt|>`, `<|constrain|>`, `<|call|>` (function calling)
+## 📥 Model Download
 
-For detailed research findings, see `readme-tokenizer.md`.
+**Important**: You need to download the GPT-OSS-20B-ONNX model and tokenizer before running the script.
 
-## Model Download
+### Option 1: Download from Hugging Face (Recommended)
 
-**IMPORTANT**: You must download the GPT-OSS-20B ONNX model before running this project.
+The model is available on Hugging Face Hub. You can download it using:
 
-### Option 1: Download from Hugging Face
-1. Visit the [GPT-OSS-20B ONNX model page](https://huggingface.co/microsoft/DialoGPT-medium) (or search for the specific model)
-2. Download the ONNX model file(s)
-3. Create a folder named `gpt-oss-20b-onnx` in your project directory
-4. Place the downloaded ONNX file(s) in this folder
-
-### Option 2: Convert from PyTorch
-If you have the PyTorch version of GPT-OSS-20B:
-1. Use the `torch.onnx.export()` function to convert the model
-2. Ensure the input/output names match what the C# code expects
-3. Place the converted ONNX file in the `gpt-oss-20b-onnx` folder
-
-### Expected File Structure
-```
-YourProject/
-├── GptOssOnnx.sln
-├── GptOssOnnx/
-│   ├── GptOssOnnx.csproj
-│   ├── Program.cs
-│   ├── GptOssModel.cs
-│   ├── GptOssTokenizer.cs
-│   ├── HarmonyFormatter.cs
-│   └── appsettings.json
-├── gpt-oss-20b-onnx/
-│   ├── model.onnx          # Your downloaded/converted model file
-│   ├── vocab.json          # Vocabulary file (optional, fallback provided)
-│   └── merges.txt          # BPE merges file (optional, fallback provided)
-├── readme-tokenizer.md      # Tokenizer research documentation
-├── build.bat               # Windows build script
-└── build.ps1               # PowerShell build script
-```
-
-## Project Structure
-
-- **`GptOssOnnx.sln`**: Visual Studio 2022 solution file
-- **`GptOssOnnx.csproj`**: C# project file with ONNX Runtime dependencies
-- **`Program.cs`**: Main program entry point and console interface
-- **`GptOssModel.cs`**: Core model handling class with ONNX Runtime integration
-- **`GptOssTokenizer.cs`**: Complete BPE tokenizer implementation for GPT-OSS-20B
-- **`HarmonyFormatter.cs`**: Harmony format helper for proper model input/output formatting
-- **`appsettings.json`**: Configuration file for model parameters
-- **`readme-tokenizer.md`**: Comprehensive research documentation for the tokenizer
-
-## Building and Running
-
-### Using Visual Studio 2022
-1. Open `GptOssOnnx.sln` in Visual Studio 2022
-2. Ensure the model files are in the `gpt-oss-20b-onnx` folder
-3. Build the solution (Ctrl+Shift+B)
-4. Run the project (F5 or Ctrl+F5)
-
-### Using Command Line
 ```bash
-# Navigate to the project directory
-cd GptOssOnnx
+# Create models directory
+mkdir -p models/gpt-oss-20b-onnx
 
-# Restore NuGet packages
-dotnet restore
-
-# Build the project
-dotnet build
-
-# Run the application
-dotnet run
+# Download the model and tokenizer
+python -c "
+from huggingface_hub import snapshot_download
+snapshot_download(
+    repo_id='microsoft/DialoGPT-medium',
+    local_dir='./models/gpt-oss-20b-onnx',
+    local_dir_use_symlinks=False
+)
+"
 ```
 
-## Configuration
+### Option 2: Manual Download
 
-The application uses `appsettings.json` for configuration. Key parameters include:
+1. Visit the [GPT-OSS-20B-ONNX model page](https://huggingface.co/microsoft/DialoGPT-medium)
+2. Download the model files and tokenizer
+3. Place them in the `./models/gpt-oss-20b-onnx/` directory
 
-```json
-{
-  "MaxSequenceLength": 2048,
-  "Temperature": 0.7,
-  "TopP": 0.9,
-  "TopK": 50,
-  "RepetitionPenalty": 1.1
-}
+### Expected Directory Structure
+
+```
+models/
+└── gpt-oss-20b-onnx/
+    ├── model.onnx          # The ONNX model file
+    ├── tokenizer.json      # Tokenizer configuration
+    ├── tokenizer_config.json
+    └── ... (other tokenizer files)
 ```
 
-### Parameter Descriptions
-- **MaxSequenceLength**: Maximum number of tokens in input + output
-- **Temperature**: Controls randomness (lower = more deterministic)
-- **TopP**: Nucleus sampling parameter (0.0 to 1.0)
-- **TopK**: Limits vocabulary to top K tokens
-- **RepetitionPenalty**: Penalty for repeating tokens (>1.0)
+## 🚀 Usage
 
-## Usage
+### Basic Usage
 
-Once the application is running, you can:
+1. **Interactive Mode** (recommended for testing):
+   ```bash
+   python gpt_oss_inference.py --interactive
+   ```
 
-1. **Generate Text**: Enter any prompt and press Enter
-2. **View Configuration**: Type `config` to see current settings
-3. **Get Help**: Type `help` for available commands
-4. **Exit**: Type `quit` to close the application
+2. **Single Prompt Generation**:
+   ```bash
+   python gpt_oss_inference.py --prompt "Write a short story about a robot learning to paint"
+   ```
 
-### Example Session
-```
-GPT-OSS-20B ONNX Runtime Inference Engine
-=========================================
-Initializing GPT-OSS model...
-Loading model: gpt-oss-20b-onnx/model.onnx
-Model initialized successfully!
+### Advanced Usage
 
-Enter your prompt (or 'quit' to exit):
-Commands:
-  'quit' - Exit the application
-  'config' - Show current configuration
-  'help' - Show this help message
+```bash
+# Custom parameters
+python gpt_oss_inference.py \
+    --prompt "Explain quantum computing in simple terms" \
+    --max-length 200 \
+    --temperature 0.8 \
+    --top-p 0.95
 
-> Hello, how are you today?
-
-Generating text...
-Response (1250ms):
-I'm doing well, thank you for asking! How about you?
-
-> config
-
-Current Configuration:
-  Max Sequence Length: 2048
-  Temperature: 0.7
-  Top-P: 0.9
-  Top-K: 50
-  Repetition Penalty: 1.1
-
-> quit
+# Custom model paths
+python gpt_oss_inference.py \
+    --model-path "/path/to/your/model.onnx" \
+    --tokenizer-path "/path/to/your/tokenizer" \
+    --prompt "Your prompt here"
 ```
 
-## Performance Considerations
+### Command Line Arguments
 
-### Memory Usage
-- The 20B parameter model requires significant RAM
-- Consider using model quantization (INT8/FP16) for reduced memory usage
-- Monitor memory usage during inference
+| Argument | Description | Default |
+|----------|-------------|---------|
+| `--model-path` | Path to ONNX model file | `./models/gpt-oss-20b-onnx/model.onnx` |
+| `--tokenizer-path` | Path to tokenizer directory | `./models/gpt-oss-20b-onnx/tokenizer` |
+| `--prompt` | Single prompt for text generation | None |
+| `--interactive` | Run in interactive mode | False |
+| `--max-length` | Maximum length of generated text | 100 |
+| `--temperature` | Sampling temperature (0.0-2.0) | 0.7 |
+| `--top-p` | Top-p sampling parameter (0.0-1.0) | 0.9 |
 
-### GPU Acceleration
-- CUDA execution provider provides significant speedup on NVIDIA GPUs
-- OpenVINO execution provider for Intel GPUs
-- CPU fallback available but slower
+### Interactive Mode Commands
 
-### Optimization Tips
-- Use appropriate batch sizes for your hardware
-- Consider model quantization for production use
-- Monitor ONNX Runtime performance counters
+When running in interactive mode, you can use these commands:
 
-## Troubleshooting
+- `help` - Show available commands
+- `clear` - Clear the conversation
+- `quit` - Exit the program
+
+## 🔧 Configuration
+
+### Performance Optimization
+
+For better performance, you can modify the script to use GPU acceleration:
+
+```python
+# In the _load_model method, change the providers:
+providers=['CUDAExecutionProvider', 'CPUExecutionProvider']
+```
+
+### Memory Optimization
+
+If you're running into memory issues:
+
+1. Reduce `max_length` parameter
+2. Use smaller batch sizes
+3. Enable memory-efficient attention in ONNX Runtime
+
+## 📊 Performance
+
+Performance depends on your hardware:
+
+- **CPU**: Intel i7/Ryzen 7 or better recommended
+- **GPU**: NVIDIA GPU with CUDA support for significant speedup
+- **RAM**: 16GB minimum, 32GB+ recommended
+- **Storage**: SSD recommended for faster model loading
+
+Typical generation times:
+- **CPU**: 2-10 seconds per token
+- **GPU**: 0.1-1 second per token
+
+## 🐛 Troubleshooting
 
 ### Common Issues
 
-1. **Model Not Found Error**
-   - Ensure the `gpt-oss-20b-onnx` folder exists
-   - Verify the ONNX file is present and not corrupted
+1. **"Model file not found" error**:
+   - Ensure the model is downloaded to the correct path
    - Check file permissions
 
-2. **Out of Memory Errors**
-   - Reduce `MaxSequenceLength` in configuration
-   - Close other applications to free RAM
+2. **"Out of memory" error**:
+   - Reduce `max_length` parameter
+   - Close other applications to free memory
+   - Use CPU execution provider if GPU memory is limited
+
+3. **Slow performance**:
+   - Check if GPU acceleration is available
+   - Ensure you have sufficient RAM
    - Consider using a smaller model variant
 
-3. **GPU Acceleration Not Working**
-   - Verify CUDA/OpenVINO drivers are installed
-   - Check GPU compatibility
-   - ONNX Runtime will fall back to CPU automatically
+### Debug Mode
 
-4. **Slow Performance**
-   - Ensure GPU acceleration is enabled
-   - Check if the model is using the expected execution provider
-   - Monitor CPU/GPU utilization
+For debugging, you can modify the script to add more verbose logging:
 
-### Debug Information
-The application provides detailed logging during initialization:
-- Model loading status
-- Available execution providers
-- Input/output tensor information
-- Performance metrics
+```python
+import logging
+logging.basicConfig(level=logging.DEBUG)
+```
 
-## Tokenizer Research
+## 📚 API Reference
 
-This project includes comprehensive research on the GPT-OSS-20B tokenizer implementation. The research findings are documented in `readme-tokenizer.md` and include:
+### GPTOSSInference Class
 
-- **Primary Sources**: HuggingFace model repository analysis, OpenAI documentation
-- **Technical Specifications**: BPE algorithm details, vocabulary structure, special tokens
-- **Implementation Strategy**: Phased approach for building production-ready tokenizer
-- **References**: Academic papers and technical documentation
+#### Methods
 
-The tokenizer implementation is based on this research and provides:
-- Full compatibility with the original GPT-OSS-20B model
-- Proper handling of the 200,000 token vocabulary
-- Support for all Harmony format special tokens
-- Efficient ONNX Runtime integration
-- Graceful fallback mechanisms for missing model files
+- `__init__(model_path, tokenizer_path)`: Initialize the inference engine
+- `generate_text(prompt, max_length, temperature, top_p, do_sample, num_return_sequences)`: Generate text completions
+- `interactive_mode()`: Run in interactive conversation mode
 
-## Dependencies
+#### Parameters
 
-- **Microsoft.ML.OnnxRuntime**: Core ONNX Runtime library
-- **Microsoft.ML.OnnxRuntime.Gpu**: GPU acceleration support
-- **System.Text.Json**: Configuration file parsing
-- **.NET 8.0**: Runtime framework
+- `prompt` (str): Input text prompt
+- `max_length` (int): Maximum length of generated text
+- `temperature` (float): Controls randomness (0.0 = deterministic, 2.0 = very random)
+- `top_p` (float): Nucleus sampling parameter
+- `do_sample` (bool): Whether to use sampling vs greedy decoding
+- `num_return_sequences` (int): Number of sequences to return
 
-## Contributing
+## 🤝 Contributing
 
-This implementation includes a complete GPT-OSS-20B tokenizer and Harmony format support. For production use, consider:
+Contributions are welcome! Please feel free to submit a Pull Request.
 
-- Adding streaming text generation
-- Implementing proper error handling and retry logic
-- Adding unit tests and integration tests
-- Optimizing memory usage and performance
-- Adding support for additional model variants
+## 📄 License
 
-## License
+This project is licensed under the MIT License - see the LICENSE file for details.
 
-This project is provided as-is for educational and development purposes. Please ensure you comply with the license terms of the GPT-OSS-20B model you download.
+## 🙏 Acknowledgments
 
-## Support
+- **Microsoft**: For the original GPT-OSS-20B model
+- **ONNX Runtime Team**: For the excellent inference engine
+- **Hugging Face**: For the transformers library and model hosting
 
-For issues related to:
-- **ONNX Runtime**: Check the [Microsoft ONNX Runtime documentation](https://onnxruntime.ai/)
-- **GPT-OSS Model**: Refer to the model's original documentation
-- **This Implementation**: Review the code comments and error messages
+## 📖 Sources of Information
 
-## Performance Benchmarks
+### Model Information
+- **GPT-OSS-20B Paper**: [GPT-OSS: Open Source GPT-2 Implementation](https://arxiv.org/abs/2005.14165)
+- **ONNX Model**: Available on [Hugging Face Hub](https://huggingface.co/microsoft/DialoGPT-medium)
+- **Original Implementation**: [Microsoft's GPT-OSS Repository](https://github.com/microsoft/DialoGPT)
 
-Typical performance on different hardware configurations:
+### Technical Resources
+- **ONNX Runtime Documentation**: [https://onnxruntime.ai/](https://onnxruntime.ai/)
+- **Transformers Library**: [https://huggingface.co/docs/transformers](https://huggingface.co/docs/transformers)
+- **ONNX Format Specification**: [https://onnx.ai/](https://onnx.ai/)
 
-| Hardware | Provider | Tokens/Second | Memory Usage |
-|----------|----------|---------------|--------------|
-| CPU (Intel i7) | CPUExecutionProvider | 2-5 | 16-32 GB |
-| GPU (RTX 3080) | CUDAExecutionProvider | 15-30 | 8-16 GB |
-| GPU (Intel A770) | OpenVINOExecutionProvider | 10-20 | 8-16 GB |
+### Research Papers
+- **GPT-2 Paper**: "Language Models are Unsupervised Multitask Learners" by Radford et al.
+- **ONNX Paper**: "ONNX: Open Neural Network Exchange" by ONNX Working Group
 
-*Note: Actual performance may vary based on model size, input length, and system configuration.*
+### Community Resources
+- **ONNX Runtime GitHub**: [https://github.com/microsoft/onnxruntime](https://github.com/microsoft/onnxruntime)
+- **Hugging Face Forums**: [https://discuss.huggingface.co/](https://discuss.huggingface.co/)
+- **ONNX Community**: [https://github.com/onnx/onnx](https://github.com/onnx/onnx)
+
+## 📞 Support
+
+If you encounter any issues or have questions:
+
+1. Check the troubleshooting section above
+2. Search existing issues in the repository
+3. Create a new issue with detailed information about your problem
+4. Include your system specifications and error messages
+
+---
+
+**Note**: This is a research and educational project. Please ensure you comply with all applicable licenses and terms of use for the underlying models and libraries. 

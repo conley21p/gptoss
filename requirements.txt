@@ -1,0 +1,17 @@
+# Requirements for GPT-OSS-20B-ONNX Local Inference
+# Python 3.8+ required
+
+# Core ONNX Runtime for model inference
+onnxruntime>=1.15.0
+
+# NumPy for numerical operations
+numpy>=1.21.0
+
+# Transformers for tokenizer functionality
+transformers>=4.30.0
+
+# Optional: For better performance on CUDA-enabled systems
+# onnxruntime-gpu>=1.15.0  # Uncomment if you have CUDA and want GPU acceleration
+
+# Optional: For additional model optimization
+# onnx>=1.14.0  # Uncomment if you need ONNX model manipulation 
