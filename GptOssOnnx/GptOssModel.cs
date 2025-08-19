@@ -11,7 +11,7 @@ public class GptOssModel : IDisposable
 {
     private readonly InferenceSession _session;
     private readonly AppConfig _config;
-    private readonly GptOssTokenizer _tokenizer;
+    private readonly O200kTokenizer _tokenizer;
     
     public AppConfig Config => _config;
     
@@ -23,13 +23,13 @@ public class GptOssModel : IDisposable
         var options = CreateSessionOptions();
         _session = new InferenceSession(modelPath, options);
         
-        // Initialize GPT-OSS tokenizer
-        _tokenizer = new GptOssTokenizer(modelPath);
+        // Initialize o200k_base tokenizer
+        _tokenizer = new O200kTokenizer();
         
         Console.WriteLine($"Model loaded successfully from: {modelPath}");
         Console.WriteLine($"Input names: {string.Join(", ", _session.InputNames)}");
         Console.WriteLine($"Output names: {string.Join(", ", _session.OutputNames)}");
-        Console.WriteLine($"Tokenizer vocabulary size: {_tokenizer.VocabularySize}");
+        // Tokenizer initialized (o200k_base)
     }
     
     /// <summary>
@@ -45,25 +45,31 @@ public class GptOssModel : IDisposable
         
         try
         {
-            var providers = OrtEnvironment.Instance.GetAvailableProviders();
-            if (providers.Contains("CUDAExecutionProvider"))
+            var anyAccelerator = false;
+            try
             {
                 options.AppendExecutionProvider_CUDA();
                 Console.WriteLine("GPU acceleration enabled (CUDA)");
+                anyAccelerator = true;
             }
-            else if (providers.Contains("OpenVINOExecutionProvider"))
+            catch { /* CUDA not available */ }
+
+            try
             {
                 options.AppendExecutionProvider_OpenVINO();
-                Console.WriteLine("GPU acceleration enabled (OpenVINO)");
+                Console.WriteLine("Acceleration enabled (OpenVINO)");
+                anyAccelerator = true;
             }
-            else
+            catch { /* OpenVINO not available */ }
+
+            if (!anyAccelerator)
             {
                 Console.WriteLine("Using CPU execution provider");
             }
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"Warning: Could not enable GPU acceleration: {ex.Message}");
+            Console.WriteLine($"Warning: Could not configure execution providers: {ex.Message}");
             Console.WriteLine("Falling back to CPU execution");
         }
         
@@ -257,8 +263,12 @@ public class GptOssModel : IDisposable
         var maxLogit = logits.Max();
         var expLogits = logits.Select(l => Math.Exp(l - maxLogit)).ToArray();
         var sumExp = expLogits.Sum();
-        
-        return expLogits.Select(exp => exp / sumExp).ToArray();
+        var floats = new float[expLogits.Length];
+        for (int i = 0; i < expLogits.Length; i++)
+        {
+            floats[i] = (float)(expLogits[i] / sumExp);
+        }
+        return floats;
     }
     
     public void Dispose()
